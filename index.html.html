@@ -1,0 +1,193 @@
+HTML
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三角洲行动 - 顶级改枪码分享站</title>
+    <!-- 引入 Tailwind CSS 用于精美样式 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 自定义游戏风背景和滚动条 */
+        body {
+            background-color: #0b0f17;
+            color: #e2e8f0;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f17;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- 头部区域 -->
+    <header class="border-b border-gray-800 bg-gray-900/50 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <!-- 战术小图标 -->
+                <div class="bg-amber-500 text-black p-2 font-black rounded-sm transform -skew-x-12">
+                    DELTA
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-wider text-white">三角洲行动改枪产出库</h1>
+                    <p class="text-xs text-gray-400">复制版本答案，一键直达巅峰</p>
+                </div>
+            </div>
+            <div class="text-xs text-gray-500 bg-gray-950 px-3 py-1.5 rounded border border-gray-800">
+                数据实时更新 • 绿色无广告
+            </div>
+        </div>
+    </header>
+
+    <!-- 主体内容 -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8">
+        
+        <!-- 搜索与筛选工具栏 -->
+        <div class="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8 shadow-xl">
+            <div class="flex flex-col md:flex-row gap-4 justify-between items-center">
+                <!-- 搜索框 -->
+                <div class="relative w-full md:w-96">
+                    <input type="text" id="searchInput" oninput="filterCards()" placeholder="搜索枪械名称 (如: M4A1, AWM)..." 
+                           class="w-full bg-gray-950 border border-gray-700 rounded px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition-colors text-sm">
+                </div>
+                <!-- 分类标签 -->
+                <div class="flex flex-wrap gap-2 w-full md:w-auto" id="filterButtons">
+                    <button onclick="filterType('全部')" class="filter-btn px-4 py-1.5 rounded text-sm font-medium bg-amber-500 text-black">全部</button>
+                    <button onclick="filterType('突击步枪')" class="filter-btn px-4 py-1.5 rounded text-sm font-medium bg-gray-800 text-gray-300 hover:bg-gray-700 transition-colors">突击步枪</button>
+                    <button onclick="filterType('冲锋枪')" class="filter-btn px-4 py-1.5 rounded text-sm font-medium bg-gray-800 text-gray-300 hover:bg-gray-700 transition-colors">冲锋枪</button>
+                    <button onclick="filterType('狙击枪')" class="filter-btn px-4 py-1.5 rounded text-sm font-medium bg-gray-800 text-gray-300 hover:bg-gray-700 transition-colors">狙击枪</button>
+                    <button onclick="filterType('轻机枪')" class="filter-btn px-4 py-1.5 rounded text-sm font-medium bg-gray-800 text-gray-300 hover:bg-gray-700 transition-colors">轻机枪</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 改枪码卡片矩阵 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="cardsGrid">
+            <!-- JavaScript 会动态把卡片渲染到这里 -->
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="border-t border-gray-800 bg-gray-950 py-6 mt-12 text-center text-sm text-gray-500">
+        <p>© 2026 三角洲改枪码分享站. 本站内容均由玩家提供，与官方无关。</p>
+    </footer>
+
+    <!-- JavaScript 核心逻辑 -->
+    <script>
+        // 1. 这里是你的改枪码数据库（你想加新枪，直接按格式往这里加就行！）
+        const loadoutData = [
+            { id: 1, name: "M4A1", type: "突击步枪", tag: "低后坐/全能", author: "大炮流主播", code: "M4A1-6582-X91A-8842" },
+            { id: 2, name: "AS Val", type: "突击步枪", tag: "高机动/近战魔王", author: "国服第一Val", code: "ASVAL-1102-K992-3341" },
+            { id: 3, name: "AWM", type: "狙击枪", tag: "极致开镜/远摄", author: "摸金老六", code: "AWM-9981-Q771-4452" },
+            { id: 4, name: "P90", type: "冲锋枪", tag: "腰射流/疯狗跑打", author: "秘密特工", code: "P90-4421-W552-8901" },
+            { id: 5, name: "K416", type: "突击步枪", tag: "中距离激光枪", author: "改枪大师", code: "K416-7721-P002-1156" },
+            { id: 6, name: "PKM", type: "轻机枪", tag: "百发火力压制", author: "守点狂魔", code: "PKM-3321-Z882-9912" }
+        ];
+
+        let currentType = "全部";
+
+        // 2. 渲染卡片的函数
+        function renderCards(data) {
+            const grid = document.getElementById('cardsGrid');
+            grid.innerHTML = '';
+
+            if(data.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500">没有找到相关改枪方案</div>`;
+                return;
+            }
+
+            data.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-gray-950 border border-gray-800 hover:border-amber-500/50 rounded-lg p-5 flex flex-col justify-between shadow-lg transition-all transform hover:-translate-y-1";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <span class="text-xs bg-gray-800 text-amber-400 px-2 py-0.5 rounded font-mono">${item.type}</span>
+                                <h3 class="text-xl font-bold text-white mt-1">${item.name}</h3>
+                            </div>
+                            <span class="text-xs text-gray-400 bg-gray-900 border border-gray-800 px-2 py-1 rounded">作者: ${item.author}</span>
+                        </div>
+                        <div class="mb-4">
+                            <span class="inline-block bg-teal-950/50 border border-teal-800 text-teal-400 text-xs px-2 py-1 rounded">
+                                🎯 ${item.tag}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- 改枪码及复制按钮 -->
+                    <div class="mt-4">
+                        <div class="bg-gray-900 border border-gray-800 p-2.5 rounded flex justify-between items-center font-mono text-sm text-gray-300 select-all mb-2">
+                            <span class="truncate mr-2">${item.code}</span>
+                        </div>
+                        <button onclick="copyToClipboard('${item.code}', this)" class="w-full bg-amber-500 hover:bg-amber-600 text-black font-semibold py-2 rounded text-sm transition-colors flex justify-center items-center gap-1">
+                            复制改枪码
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // 3. 一键复制功能
+        function copyToClipboard(text, button) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.innerText;
+                button.innerText = "✓ 已复制到剪贴板";
+                button.className = "w-full bg-teal-600 text-white font-semibold py-2 rounded text-sm transition-colors flex justify-center items-center gap-1";
+                
+                setTimeout(() => {
+                    button.innerText = originalText;
+                    button.className = "w-full bg-amber-500 hover:bg-amber-600 text-black font-semibold py-2 rounded text-sm transition-colors flex justify-center items-center gap-1";
+                }, 1500);
+            }).catch(err => {
+                alert('复制失败，请手动选择复制。');
+            });
+        }
+
+        // 4. 搜索与筛选逻辑
+        function filterCards() {
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+            
+            const filtered = loadoutData.filter(item => {
+                const matchesSearch = item.name.toLowerCase().includes(searchText) || item.tag.toLowerCase().includes(searchText);
+                const matchesType = currentType === "全部" || item.type === currentType;
+                return matchesSearch && matchesType;
+            });
+            
+            renderCards(filtered);
+        }
+
+        function filterType(type) {
+            currentType = type;
+            
+            // 更新按钮高亮样式
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => {
+                if(btn.innerText === type) {
+                    btn.className = "filter-btn px-4 py-1.5 rounded text-sm font-medium bg-amber-500 text-black";
+                } else {
+                    btn.className = "filter-btn px-4 py-1.5 rounded text-sm font-medium bg-gray-800 text-gray-300 hover:bg-gray-700 transition-colors";
+                }
+            });
+
+            filterCards();
+        }
+
+        // 初始化首次渲染
+        renderCards(loadoutData);
+    </script>
+</body>
+</html>
